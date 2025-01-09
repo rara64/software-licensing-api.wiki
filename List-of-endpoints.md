@@ -154,13 +154,15 @@
       ```
   - `PATCH`
     - `/users/<user_id>` (Admin Only)
-      - Request Body: `{ "email": "", "password": "", "username": "", "otp": "" }` (OTP is required if 2FA is enabled for the admin user and we want to modify the admin details)
+      - Request Body: `{ "email": "", "password": "", "username": "", "otp": "" }`
+        - (OTP is required if 2FA is enabled for the admin user and we want to modify the admin details)
       - Response (`200` OK):
       ```json
       {"message": "User details were successfully updated."}
       ```
     - `/users/me`
-      - Request Body: `{ "email": "", "password": "" }` (Users can change only their own email or password)
+      - Request Body: `{ "email": "", "password": "" }`
+        - (Users can change only their own email or password)
       - Response (`200` OK):
       ```json
       {"message": "User details were successfully updated."}
@@ -369,7 +371,8 @@
 - `/auth`
   - `POST`
     - `/auth`
-      - Request Body: `{ "username":"", "password":"", "otp":"" }` (OTP is only required if 2FA is enabled for admin user)
+      - Request Body: `{ "username":"", "password":"", "otp":"" }`
+        - (OTP is only required if 2FA is enabled for admin user)
       - Response (`200` OK):
       ```json
       {"message": "Token was successfully generated.", "data": "<your_jwt_token>"}
