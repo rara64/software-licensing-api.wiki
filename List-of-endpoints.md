@@ -15,7 +15,7 @@ Check if API is responding to requests.
 POST /auth
 ```
 Authenticate in the API and acquire a JWT token.
-> Requests to this endpoint are rate limited per IP to prevent brute-forcing. You can define a per hour and per day limit using `AUTH_LIMITER_PER_HOUR` and `AUTH_LIMITER_PER_DAY` variables in `.env` file.
+> Requests to this endpoint are rate-limited per IP to prevent brute-forcing. You can define a per hour and per day limit using `AUTH_LIMITER_PER_HOUR` and `AUTH_LIMITER_PER_DAY` variables in `.env` file.
 * No Authentication required
 * Request Body: 
 ```json
@@ -31,6 +31,11 @@ Authenticate in the API and acquire a JWT token.
   "message": "Token was successfully generated.",
   "data": "<jwt_token>"
 }
+```
+Use the returned JWT token in the Authentication Header when using protected endpoints.
+> Tokens have an expiry date. You can define how long the token is valid by specifying the number of minutes using `TOKEN_KEEPALIVE_MINUTES` variable in `.env` file.
+```http
+Bearer <jwt_token>
 ```
 # Activate a software license
 ```http
