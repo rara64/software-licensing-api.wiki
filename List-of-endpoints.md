@@ -1,379 +1,590 @@
-- `/`
-  - `GET` (No authentication required)
-    - Response (`200` OK):
-    ```json
+# API Check
+```http
+GET /
+```
+Check if API is responding to requests.
+* No authentication required
+* Response (`200` OK):
+```json
+{
+  "message": "API is up and running!"
+}
+```
+# Authenticate
+```http
+POST /auth
+```
+Authenticate in the API and acquire a JWT token.
+* No authentication required
+* Request Body: 
+```json
+{
+  "username": "",
+  "password": "",
+  "otp": "" // 2FA Code - Only required for an admin user and only if 2FA is enabled
+}
+```
+* Response (`200` OK):
+```json
+{
+  "message": "Token was successfully generated.",
+  "data": "<jwt_token>"
+}
+```
+# Activate a software license
+```http
+POST /activate
+```
+Activate a software license and acquire a signature of hardware details.
+* Authentication header required
+* Request Body:
+```json
+{
+  "hardware_spec1":"",
+  "hardware_spec2":"",
+  "hardware_spec3":"",
+  "hardware_spec4":"",
+  "hardware_spec5":"",
+  "license_key":""
+}
+```
+* Response (`200` OK):
+```json
+{
+  "message": "License was successfully binded and activated.",
+  "data": "<signature>"
+}
+```
+# Users collection
+Users collection stores all of the users using the software. Their accounts allow them to activate the software.
+Each user entry consists of an username, password hash and an email address.
+
+***
+
+```http
+GET /users
+```
+Get a list of all users in users collection.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<user_id>",
+    "username": "<username>",
+    "email": "<email>"
+  },
+  // ... more users
+]
+```
+
+***
+
+```http
+GET /users?username=<username>
+GET /users?email=<email>
+```
+Get a list of all users in users collection matching the query in the URL.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<user_id>",
+    "username": "<username>",
+    "email": "<email>"
+  },
+  // ... more users matching the username or email
+]
+```
+
+***
+
+```http
+GET /users/me
+```
+Get information about yourself based on the user id in the JWT token payload.
+User entry will be aggregated with licenses from the licenses collection so you can easily see a list of licenses attached to your account.
+* Authentication header required
+* Response (`200` OK):
+```json
+{
+  "_id": "<user_id>",
+  "username": "<username>",
+  "email": "<email>",
+  "licenses": [
     {
-      "message": "API is up and running!"
-    }
-    ```
+      "_id": "<license_id>",
+      "license_key": "<license_key>",
+      "issued_at": "<date_time>",
+      "binded_hardware_id": "<hardware_id>",
+      "last_activated_at": "<date_time>"
+    },
+    // ... more licenses
+  ]
+}
+ ```
 
-- `/users`
-  - `GET` (Requires authentication)
-    - `/users` (Admin Only)
-      -  Response (`200` OK):
-      ```json
-      [
-        {
-          "_id": "<user_id>",
-          "username": "<username>",
-          "email": "<email>"
-        },
-        // ... more users
-      ]
-      ```
-    - `/users?email=<email>` (Admin Only)
-      - Response (`200` OK):
-      ```json
-      [
-        {
-          "_id": "<user_id>",
-          "username": "<username>",
-          "email": "<email>"
-        },
-        // ... more users matching the email
-      ]
-      ```
-    - `/users?username=<username>` (Admin Only)
-      - Response (`200` OK):
-      ```json
-      [
-        {
-          "_id": "<user_id>",
-          "username": "<username>",
-          "email": "<email>"
-        },
-        // ... more users matching the username
-      ]
-      ```
-    - `/users/me`
-      - Response (`200` OK):
-      ```json
-      {
-        "_id": "<user_id>",
-        "username": "<username>",
-        "email": "<email>",
-        "licenses": [
-            {
-                "_id": "<license_id>",
-                "license_key": "<license_key>",
-                "issued_at": "<date_time>",
-                "binded_hardware_id": "<hardware_id>",
-                "last_activated_at": "<date_time>"
-            },
-            // ... more licenses
-        ]
-      }
-      ```
-    - `/users/me/email`
-      - Response (`200` OK):
-      ```json
-      {
-        "email": "<email>"
-      }
-      ```
-    - `/users/me/username`
-      - Response (`200` OK):
-      ```json
-      {
-        "username": "<username>"
-      }
-      ```
-    - `/users/me/licenses`
-        - Response (`200` OK):
-        ```json
-        [
-            {
-                "_id": "<license_id>",
-                "license_key": "<license_key>",
-                "issued_at": "<date_time>",
-                "binded_hardware_id": "<hardware_id>",
-                "last_activated_at": "<date_time>"
-            },
-            // ... more licenses
-        ]
-        ```
-    - `/users/<user_id>`
-      - Response (`200` OK):
-      ```json
-      {
-        "_id": "<user_id>",
-        "username": "<username>",
-        "email": "<email>",
-        "licenses": [
-          {
-            "_id": "<license_id>",
-            "license_key": "<license_key>",
-            "issued_at": "<date_time>",
-            "binded_hardware_id": "<hardware_id>",
-            "last_activated_at": "<date_time>"
-          },
-          // ... more licenses
-        ]
-      }
-      ```
-    - `/users/<user_id>/email`
-      - Response (`200` OK):
-      ```json
-      {
-        "email": "<email>"
-      }
-      ```
-    - `/users/<user_id>/username`
-      - Response (`200` OK):
-      ```json
-      {
-        "username": "<username>"
-      }
-      ```
-    - `/users/<user_id>/licenses`
-      - Response (`200` OK):
-      ```json
-      [
-        {
-          "_id": "<license_id>",
-          "license_key": "<license_key>",
-          "issued_at": "<date_time>",
-          "binded_hardware_id": "<hardware_id>",
-          "last_activated_at": "<date_time>"
-        },
-        // ... more licenses
-      ]
-      ```
-  - `POST` (Admin Only)
-    - `/users`
-      - Request Body: `{ "username": "", "password": "", "email": "" }`
-      - Response (`201` Created):
-      ```json
-      {"message": "User was successfully added."}
-      ```
-  - `DELETE` (Admin Only)
-    - `/users/<user_id>`
-      - Response (`200` OK):
-      ```json
-      {"message": "User was successfully deleted."}
-      ```
-  - `PATCH`
-    - `/users/<user_id>` (Admin Only)
-      - Request Body: `{ "email": "", "password": "", "username": "", "otp": "" }`
-        - (OTP is required if 2FA is enabled for the admin user and we want to modify the admin details)
-      - Response (`200` OK):
-      ```json
-      {"message": "User details were successfully updated."}
-      ```
-    - `/users/me`
-      - Request Body: `{ "email": "", "password": "" }`
-        - (Users can change only their own email or password)
-      - Response (`200` OK):
-      ```json
-      {"message": "User details were successfully updated."}
-      ```
+***
 
-- `/licenses`
-  - `GET` (Requires authentication)
-    - `/licenses` (Admin Only)
-        - Response (`200` OK):
-        ```json
-        [
-          {
-            "_id": "<license_id>",
-            "license_key": "<license_key>",
-            "user_id": "<user_id>",
-            "issued_at": "<date_time>",
-            "binded_hardware_id": "<hardware_id>",
-            "last_activated_at": "<date_time>"
-          },
-          // ... more licenses
-        ]
-        ```
-    - `/licenses?user_id=<user_id>` (Admin Only)
-        - Response (`200` OK):
-        ```json
-        [
-          {
-            "_id": "<license_id>",
-            "license_key": "<license_key>",
-            "user_id": "<user_id>",
-            "issued_at": "<date_time>",
-            "binded_hardware_id": "<hardware_id>",
-            "last_activated_at": "<date_time>"
-          },
-          // ... more licenses assigned to the specified user
-        ]
-        ```
-    - `/licenses?user_id=me`
-        - Response (`200` OK):
-        ```json
-        [
-          {
-            "_id": "<license_id>",
-            "license_key": "<license_key>",
-            "user_id": "<your_user_id>",
-            "issued_at": "<date_time>",
-            "binded_hardware_id": "<hardware_id>",
-            "last_activated_at": "<date_time>"
-          },
-          // ... more licenses assigned to you
-        ]
-        ```
-    - `/licenses/<license_id>`
-        - Response (`200` OK):
-        ```json
-        {
-          "_id": "<license_id>",
-          "license_key": "<license_key>",
-          "user_id": "<user_id>",
-          "issued_at": "<date_time>",
-          "binded_hardware_id": "<hardware_id>",
-          "last_activated_at": "<date_time>"
-        }
-        ```
-    - `/licenses/<license_id>/binded_hardware_id`
-        - Response (`200` OK):
-        ```json
-        {
-          "binded_hardware_id": "<hardware_id>"
-        }
-        ```
-    - `/licenses/<license_id>/license_key`
-        - Response (`200` OK):
-        ```json
-        {
-          "license_key": "<license_key>"
-        }
-        ```
-    - `/licenses/<license_id>/user_id`
-        - Response (`200` OK):
-        ```json
-        {
-          "user_id": "<user_id>"
-        }
-        ```
-    - `/licenses/<license_id>/issued_at`
-        - Response (`200` OK):
-        ```json
-        {
-          "issued_at": "<date_time>"
-        }
-        ```
-    - `/licenses/<license_id>/last_activated_at`
-        - Response (`200` OK):
-        ```json
-        {
-          "last_activated_at": "<date_time>"
-        }
-        ```
-  - `POST` (Admin Only)
-    - `/licenses`
-      - Request Body: `{ "user_id": "" }`
-      - Response (`201` Created):
-      ```json
-      {"message": "License was successfully generated.", "data": "<license_key>"}
-      ```
-  - `DELETE` (Admin Only)
-    - `/licenses/<license_id>`
-      - Response (`200` OK):
-      ```json
-      {"message": "License was successfully deleted."}
-      ```
-  - `PATCH` (Admin Only)
-    - `/licenses/<license_id>`
-      - Request Body: `{ "user_id": "", "binded_hardware_id": "" }`
-      - Response (`200` OK):
-      ```json
-      {"message": "License was successfully updated."}
-      ```
+```http
+GET /users/me/username
+GET /users/me/email
+GET /users/me/licenses
+```
+Get specific detail from your user entry based on the user id in the JWT token payload.
+* Authentication header required
+* Response (`200` OK):
+```json
+{
+  "username": "<username>"
+}
+```
+```json
+{
+  "email": "<email>"
+}
+```
+```json
+[
+  {
+    "_id": "<license_id>",
+    "license_key": "<license_key>",
+    "issued_at": "<date_time>",
+    "binded_hardware_id": "<hardware_id>",
+    "last_activated_at": "<date_time>"
+  },
+  // ... more licenses
+]
+```
 
-- `/checksums`
-  - `GET` (Requires authentication)
-    - `/checksums`
-      - Response (`200` OK):
-      ```json
-      [
-        {
-          "_id": "<checksum_id>",
-          "checksum": "<checksum>",
-          "software_version": "<software_version>"
-        },
-        // ... more checksums
-      ]
-      ```
-    - `/checksums?software_version=<software_version>`
-      - Response (`200` OK):
-      ```json
-      {
-        "_id": "<checksum_id>",
-        "checksum": "<checksum>",
-        "software_version": "<software_version>"
-      }
-      ```
-    - `/checksums?checksum=<checksum>`
-      - Response (`200` OK):
-      ```json
-      {
-        "_id": "<checksum_id>",
-        "checksum": "<checksum>",
-        "software_version": "<software_version>"
-      }
-      ```
-    - `/checksums/<checksum_id>`
-      - Response (`200` OK):
-      ```json
-      {
-        "_id": "<checksum_id>",
-        "checksum": "<checksum>",
-        "software_version": "<software_version>"
-      }
-      ```
-    - `/checksums/<checksum_id>/checksum`
-      - Response (`200` OK):
-      ```json
-      {
-        "checksum": "<checksum>"
-      }
-      ```
-    - `/checksums/<checksum_id>/software_version`
-      - Response (`200` OK):
-      ```json
-      {
-        "software_version": "<software_version>"
-      }
-      ```
-  - `POST` (Admin Only)
-    - `/checksums`
-      - Request Body: `{ "checksum": "", "software_version": "" }`
-      - Response (`201` Created):
-      ```json
-      {"message": "Checksum entry was successfully created."}
-      ```
-  - `DELETE` (Admin Only)
-    - `/checksums/<checksum_id>`
-      - Response (`200` OK):
-      ```json
-      {"message": "Checksum entry was successfully deleted."}
-      ```
-  - `PATCH` (Admin Only)
-    - `/checksums/<checksum_id>`
-      - Request Body: `{ "checksum": "", "software_version": "" }`
-      - Response (`200` OK):
-      ```json
-      {"message": "Checksum was successfully updated."}
-      ```
+***
 
-- `/activate`
-  - `POST` (Requires authentication)
-    - `/activate`
-      - Request Body: `{ "hardware_spec1":"", "hardware_spec2":"", "hardware_spec3":"", "hardware_spec4":"", "hardware_spec5":"", "license_key":"" }`
-      - Response (`200` OK):
-      ```json
-      {"message":"License was successfully binded and activated.", "data": "<signed_license>"}
-      ```
+```http
+GET /users/<user_id>
+```
+Get a single user entry. User entry will be aggregated with licenses collection so you can easily see a list of licenses attached to the user id.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "_id": "<user_id>",
+  "username": "<username>",
+  "email": "<email>",
+  "licenses": [
+    {
+      "_id": "<license_id>",
+      "license_key": "<license_key>",
+      "issued_at": "<date_time>",
+      "binded_hardware_id": "<hardware_id>",
+      "last_activated_at": "<date_time>"
+    },
+    // ... more licenses
+  ]
+}
+```
 
-- `/auth`
-  - `POST`
-    - `/auth`
-      - Request Body: `{ "username":"", "password":"", "otp":"" }`
-        - (OTP is only required if 2FA is enabled for admin user)
-      - Response (`200` OK):
-      ```json
-      {"message": "Token was successfully generated.", "data": "<your_jwt_token>"}
-      ```
+***
+
+```http
+GET /users/<user_id>/username
+GET /users/<user_id>/email
+GET /users/<user_id>/licenses
+```
+Get specific user entry detail based on the user id.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "username": "<username>"
+}
+```
+```json
+{
+  "email": "<email>"
+}
+```
+```json
+[
+  {
+    "_id": "<license_id>",
+    "license_key": "<license_key>",
+    "issued_at": "<date_time>",
+    "binded_hardware_id": "<hardware_id>",
+    "last_activated_at": "<date_time>"
+  },
+  // ... more licenses
+]
+```
+
+***
+
+```http
+POST /users
+```
+Create a new user entry in the users collection.
+* Authentication header required
+* **Admin user only**
+* Request Body:
+```json
+{
+  "username": "",
+  "password": "",
+  "email": ""
+}
+```
+* Response (`201` Created):
+```json
+{
+  "message": "User was successfully added."
+}
+```
+***
+
+```http
+DELETE /users/<user_id>
+```
+Delete a user entry based on the user id.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "message": "User was successfully deleted."
+}
+```
+***
+```http
+PATCH /users/<user_id>
+```
+Update user entry details.
+* Authentication header required
+* **Admin user only**
+* Request Body:
+```json
+{
+  "email": "",
+  "password": "",
+  "username": "",
+  "otp": "" // 2FA Code - Only required if updating the admin user details and 2FA is enabled
+}
+```
+* Response (`200` OK):
+```json
+{
+  "message": "User details were successfully updated."
+}
+```
+***
+```http
+PATCH /users/me
+```
+Update your user details. Users can only change their own email or password through this endpoint.
+* Authentication header required
+* Request Body:
+```json
+{
+  "email": "",
+  "password": "",
+  "otp": "" // 2FA Code - Only required if admin is updating its user details and 2FA is enabled
+}
+```
+* Response (`200` OK):
+```json
+{
+  "message": "User details were successfully updated."
+}
+```
+# Licenses collection
+Licenses collection stores all of the licenses assigned to users.
+License entry consists of a license key, assigned user id, hardware id and dates regarding when license was issued and when it was last activated.
+
+***
+
+```http
+GET /licenses
+```
+Get a list of all licenses in licenses collection.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<license_id>",
+    "license_key": "<license_key>",
+    "user_id": "<user_id>",
+    "issued_at": "<date_time>",
+    "binded_hardware_id": "<hardware_id>",
+    "last_activated_at": "<date_time>"
+  },
+  // ... more licenses
+]
+```
+***
+```http
+GET /licenses?user_id=<user_id>
+```
+Get a list of all licenses matching the query in the URL.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<license_id>",
+    "license_key": "<license_key>",
+    "user_id": "<user_id>",
+    "issued_at": "<date_time>",
+    "binded_hardware_id": "<hardware_id>",
+    "last_activated_at": "<date_time>"
+  },
+  // ... more licenses assigned to the specific user id
+]
+```
+***
+```http
+GET /licenses?user_id=me
+```
+Get a list of all licenses assigned to you based on the user id in the JWT token payload.
+* Authentication header required
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<license_id>",
+    "license_key": "<license_key>",
+    "user_id": "<user_id>",
+    "issued_at": "<date_time>",
+    "binded_hardware_id": "<hardware_id>",
+    "last_activated_at": "<date_time>"
+  },
+  // ... more licenses assigned to you
+]
+```
+***
+```http
+GET /licenses/<license_id>
+```
+Get a single license entry.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "_id": "<license_id>",
+  "license_key": "<license_key>",
+  "user_id": "<user_id>",
+  "issued_at": "<date_time>",
+  "binded_hardware_id": "<hardware_id>",
+  "last_activated_at": "<date_time>"
+}
+```
+***
+```http
+GET /licenses/<license_id>/license_key
+GET /licenses/<license_id>/user_id
+GET /licenses/<license_id>/issued_at
+GET /licenses/<license_id>/binded_hardware_id
+GET /licenses/<license_id>/last_activated_at
+```
+Get license details.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "license_key": "<license_key>"
+}
+```
+```json
+{
+  "user_id": "<user_id>"
+}
+```
+```json
+{
+  "issued_at": "<date_time>"
+}
+```
+```json
+{
+  "binded_hardware_id": "<hardware_id>"
+}
+```
+```json
+{
+  "last_activated_at": "<date_time>"
+}
+```
+***
+```http
+POST /licenses
+```
+Issue a new license for a specific user id with a randomly generated license key.
+* Authentication header required
+* **Admin user only**
+* Request Body:
+```json
+{
+  "user_id": ""
+}
+```
+* Response (`201` Created):
+```json
+{
+  "message": "License was successfully generated.",
+  "data": "<license_key>"
+}
+```
+***
+```http
+DELETE /licenses/<license_id>
+```
+Delete a license.
+* Authentication header required
+* **Admin user only**
+* Response (`200` OK):
+```json
+{
+  "message": "License was successfully deleted."
+}
+```
+***
+```http
+PATCH /licenses/<license_id>
+```
+Update license details.
+* Authentication header required
+* **Admin user only**
+* Request Body:
+```json
+{
+  "user_id": "",
+  "binded_hardware_id": ""
+}
+```
+* Response (`200` OK):
+```json
+{
+  "message": "License was successfully updated."
+}
+```
+# Checksums collection
+Checksums collection stores checksums of specific software versions.
+You can use this endpoint to verify the software integrity before activating a license and providing a signature - this behaviour is not implemented in the demo app.
+
+***
+
+```http
+GET /checksums
+```
+Get a list of checksums in the chekcums collection.
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<checksum_id>",
+    "checksum": "<checksum>",
+    "software_version": "<software_version>"
+  },
+  // ... more checksums
+]
+```
+***
+```http
+GET /checksums?checksum=<checksum>
+GET /checksums?software_version=<software_version>
+```
+Get a list of checksum entries matching the query in the URL.
+* Response (`200` OK):
+```json
+[
+  {
+    "_id": "<checksum_id>",
+    "checksum": "<checksum>",
+    "software_version": "<software_version>"
+  },
+  // ... more checksums matching the query
+]
+```
+***
+```http
+GET /checksums/<checksum_id>
+```
+Get a single checksum entry.
+* Response (`200` OK):
+```json
+{
+  "_id": "<checksum_id>",
+  "checksum": "<checksum>",
+  "software_version": "<software_version>"
+}
+```
+***
+```http
+GET /checksums/<checksum_id>/checksum
+GET /checksums/<checksum_id>/software_version
+```
+Get checksum entry details.
+* Response (`200` OK):
+```json
+{
+  "checksum": "<checksum>"
+}
+```
+```json
+{
+  "software_version": "<software_version>"
+}
+```
+***
+```http
+POST /checksums
+```
+Create a new checksum entry.
+* Request Body:
+```http
+{ 
+   "checksum": "",
+   "software_version": ""
+}
+```
+* Response (`201` Created):
+```json
+{
+  "message": "Checksum entry was successfully created."
+}
+```
+***
+```http
+DELETE /checksums/<checksum_id>
+```
+Delete a checksum entry.
+* Response (`200` OK):
+```json
+{
+  "message": "Checksum entry was successfully deleted."
+}
+```
+***
+```http
+PATCH /checksums/<checksum_id>
+```
+Update checksum entry details.
+* Request Body:
+```json
+{
+   "checksum": "",
+   "software_version": ""
+}
+```
+```json
+{
+  "message": "Checksum was successfully updated."
+}
+```
