@@ -594,6 +594,7 @@ Update checksum entry details.
    "software_version": ""
 }
 ```
+* Response (`200` OK):
 ```json
 {
   "message": "Checksum was successfully updated."
